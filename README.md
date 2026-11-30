@@ -1,11 +1,5 @@
-# ari-pro-releases
-Versions signées d'ARI Pro (APK Android). Le code source est privé.
-# ARI Pro Releases & Website
+# ARI Pro
 
-Ce dépôt contient les téléchargements publics ARI Pro et le site de présentation :
+Le site public : https://ari586.github.io/ari-pro-releases/
 
-- `index.html` — site ARI Pro
-- `assets/` — captures originales Mac et Android, visuels et QR de soutien
-- `downloads/` — APK Android, archive macOS, AriBridge, AriRelay, EA et documentation VPS
-
-Le site peut être servi directement par GitHub Pages depuis la branche `main`.
+Les téléchargements (Mac, Windows, Android) sont sur ce site. Le code source est privé.

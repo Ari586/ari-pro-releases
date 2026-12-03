@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARI Pro — Confirmation</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #171A24 0%, #0A0B0E 70%);
+      color: #F3F4F6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    .card {
+      max-width: 460px;
+      width: 100%;
+      background: #12141A;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 22px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      color: #D4AF37;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      color: #D4AF37;
+      letter-spacing: -0.3px;
+    }
+    p {
+      margin: 8px 0;
+      color: #D1D5DB;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .sub {
+      color: #9CA3AF;
+      font-size: 13.5px;
+      margin-top: 14px;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 22px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: #D4AF37;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge" id="ic">✓</div>
+    <h1 id="tt">Email confirmé · Email confirmed</h1>
+    <p id="fr">Votre adresse email est bien confirmée. Retournez simplement dans l’application <strong>ARI Pro</strong> : la connexion se fait automatiquement.</p>
+    <p class="sub" id="en">Your email address is confirmed. Switch back to the <strong>ARI Pro</strong> app — it will sign you in automatically.</p>
+    <a class="btn" href="./">ARI Pro</a>
+  </div>
+  <script>
+    (function () {
+      var raw = (window.location.hash || '').replace(/^#/, '');
+      if (!raw && window.location.search) raw = window.location.search.replace(/^\?/, '');
+      var p = new URLSearchParams(raw);
+      var err = p.get('error_description') || p.get('error');
+      if (err) {
+        document.getElementById('ic').textContent = '!';
+        document.getElementById('tt').textContent = 'Lien expiré · Link expired';
+        document.getElementById('fr').textContent = err.replace(/\+/g, ' ');
+        document.getElementById('en').textContent = 'Demandez un nouvel email depuis ARI Pro / Request a new email in ARI Pro.';
+        return;
+      }
+      var token = p.get('access_token');
+      if (token) {
+        fetch('http://127.0.0.1:3000/ari-auth-callback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_token: token,
+            refresh_token: p.get('refresh_token') || '',
+            expires_in: p.get('expires_in') || '',
+            expires_at: p.get('expires_at') || '',
+            type: p.get('type') || ''
+          })
+        }).catch(function () {});
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname);
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

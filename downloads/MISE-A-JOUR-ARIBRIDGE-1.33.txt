@@ -1,5 +1,5 @@
-MISE À JOUR D'ARIBRIDGE 1.33
+MISE À JOUR D'ARIBRIDGE 1.34
 
-Remplacez le fichier par AriBridge.ex5 (1.33).
+Remplacez le fichier par AriBridge.ex5 (1.34).
 Retirez AriBridge.mq5 du dossier Experts avant de rouvrir le graphique.
 Actualisez le Navigateur, puis replacez l'EA. Activez Algo Trading.

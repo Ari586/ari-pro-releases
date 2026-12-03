@@ -6,8 +6,8 @@ Sur le VPS, il faut MetaTrader 5 avec l'EA AriBridge, et le relais AriRelay.
 1. Copie ce dossier sur le VPS (Bureau à distance).
 2. Installe Python 3 sur le VPS : https://www.python.org/downloads/windows/
    (garde la case « py launcher » cochée).
-3. MetaTrader 5 : Fichier > Ouvrir le dossier des données > MQL5 > Experts : copie AriBridge.ex5 (1.33).
-   Supprime l'ancienne source AriBridge.mq5 du même dossier : la compiler remplacerait le fichier 1.33.
+3. MetaTrader 5 : Fichier > Ouvrir le dossier des données > MQL5 > Experts : copie AriBridge.ex5 (1.34).
+   Supprime l'ancienne source AriBridge.mq5 du même dossier : la compiler remplacerait le fichier 1.34.
    Dans le Navigateur, actualise, glisse AriBridge sur un graphique et active « Algo Trading ».
 4. Fais un clic droit sur « Demarrage auto AriRelay.bat » > Exécuter en tant qu'administrateur
    (ouvre les ports 8787 et 443 du pare-feu Windows et relance AriRelay à chaque ouverture de
@@ -25,7 +25,7 @@ Pense aussi à faire démarrer MetaTrader 5 avec Windows (Win+R, shell:startup, 
 Le code protège ton compte : AriRelay refuse toute demande qui ne le porte pas.
 Pour le changer : lance AriRelay.py avec --nouveau-code, puis saisis le nouveau code dans ARI Pro.
 Teste d'abord avec un compte démo.
-METTRE À JOUR AriBridge (1.33)
+METTRE À JOUR AriBridge (1.34)
 1. MetaTrader 5 : Fichier > Ouvrir le dossier des données > MQL5 > Experts : remplace AriBridge.ex5
    par celui de ce dossier. Supprime AriBridge.mq5 s'il est encore là.
 2. Dans le Navigateur, actualise.

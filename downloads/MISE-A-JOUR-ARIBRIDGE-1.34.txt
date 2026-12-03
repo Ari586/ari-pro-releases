@@ -1,0 +1,6 @@
+MISE À JOUR D'ARIBRIDGE 1.34
+
+Remplacez le fichier par AriBridge.ex5 (1.34).
+Retirez AriBridge.mq5 du dossier Experts avant de rouvrir le graphique.
+Actualisez le Navigateur, puis replacez l'EA. Activez Algo Trading.
+Aucune clé de licence requise : AriBridge 1.34 est gratuit sur tous les comptes.

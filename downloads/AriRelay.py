@@ -20,13 +20,14 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-RELAY_VERSION = "2"
+RELAY_VERSION = "3"
 PORTS = (8787, 443)     # 443 en plus : certains hébergeurs bloquent 8787
 TASK_NAME = "AriRelay"  # tâche planifiée Windows (--demarrage-auto)
 MAX_BODY = 65536
 WINDOW_S = 120          # écart d'horloge toléré entre ARI Pro et le VPS
 SEND_MAX_S = 25
 KEY = re.compile(r"[a-z_]{1,20}")
+QUIET = ("TICKS", "QUOTE", "POSITIONS", "ORDERS", "ORDER_STATUS", "SYMBOLS", "DEALS", "DEAL_INFO")
 
 
 def b64(x):
@@ -137,11 +138,16 @@ class Relay:
         tmp.write_bytes(("id=" + cid + "\n" + "".join(lines)).encode("ascii", "replace"))
         os.replace(tmp, cmd_f)
         what = " ".join(parse("".join(lines)).get(k, "") for k in ("action", "side", "symbol", "position"))
-        say("Transmis à MetaTrader 5 : " + " ".join(what.split()))
+        if str(cmd.get("action") or "") not in QUIET:   # lectures fréquentes (ticks, cotations) : pas de ligne
+            say("Transmis à MetaTrader 5 : " + " ".join(what.split()))
         deadline = time.monotonic() + min(max(float(timeout), 1.0), SEND_MAX_S)
         while time.monotonic() < deadline:
             if res_f.exists():
-                text = res_f.read_text(encoding="latin-1")
+                try:
+                    text = res_f.read_text(encoding="latin-1")
+                except (PermissionError, OSError, UnicodeError):
+                    time.sleep(0.05)
+                    continue
                 if parse(text).get("id") == cid:
                     try:
                         res_f.unlink()

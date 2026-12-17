@@ -1,326 +1,58 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>ARI Pro — iPhone & Web</title>
-  <meta name="description" content="ARI Pro Web App (PWA) pour iPhone, iPad et navigateur : Superboard live, graphique interactif, Iris AI, stratégies AMD+POC et alertes Telegram 24/7.">
+  <base href="/ari-pro-releases/app/">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="ARI Pro — Agentic AI, Trading Superboard, Graphique Pro, Stratégies AMD+POC & Alertes 24/7 pour iPhone & Web.">
   <meta name="theme-color" content="#0b1120">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ARI Pro">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="icon" type="image/png" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>ARI Pro</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: #0b1120;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    }
+    #ari-splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #0b1120;
+      z-index: 9999;
+      transition: opacity 0.25s ease;
+    }
+    #ari-splash img { width: 72px; height: 72px; border-radius: 18px; }
+    #ari-splash .t { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    #ari-splash .s { font-size: 13px; color: #94a3b8; }
+  </style>
 </head>
 <body>
-  <div id="app">
-    <header class="topbar">
-      <div class="brand">
-        <img src="./icon-192.png" alt="ARI Pro" class="brand-icon">
-        <div>
-          <div class="brand-title">ARI Pro <span class="badge-pwa">WEB</span></div>
-          <div id="conn-sub" class="brand-sub">Connexion au moteur…</div>
-        </div>
-      </div>
-      <div class="top-actions">
-        <span id="live-dot" class="pill-live off">● Hors ligne</span>
-        <button id="btn-theme" class="icon-btn" title="Thème" aria-label="Changer de thème">◐</button>
-        <button id="btn-connect" class="icon-btn" title="Serveur" aria-label="Serveur">⚙</button>
-      </div>
-    </header>
-
-    <div id="ios-install-banner" class="ios-banner hidden">
-      <div class="ios-banner-text">
-        <strong>Installer ARI Pro sur iPhone (0 €)</strong>
-        <span>Touchez <strong>Partager</strong> (↑) puis <strong>Sur l'écran d'accueil</strong> pour ouvrir en plein écran comme une app App Store.</span>
-      </div>
-      <button id="ios-banner-close" class="icon-btn" aria-label="Fermer">✕</button>
-    </div>
-
-    <main id="main-content">
-      <!-- TAB 1: SUPERBOARD -->
-      <section id="tab-board" class="tab-panel active">
-        <div class="controls-bar">
-          <select id="sym-select" aria-label="Actif">
-            <option value="XAUUSD">XAUUSD · Or</option>
-            <option value="EURUSD">EURUSD</option>
-            <option value="GBPUSD">GBPUSD</option>
-            <option value="USDJPY">USDJPY</option>
-            <option value="BTCUSD">BTCUSD</option>
-            <option value="ETHUSD">ETHUSD</option>
-            <option value="NAS100">NAS100</option>
-            <option value="US30">US30</option>
-            <option value="SPX500">SPX500</option>
-            <option value="USOIL">USOIL</option>
-          </select>
-          <div class="tf-group" id="tf-group">
-            <button data-tf="5m">5M</button>
-            <button data-tf="15m" class="active">15M</button>
-            <button data-tf="1h">1H</button>
-            <button data-tf="4h">4H</button>
-            <button data-tf="1d">1D</button>
-          </div>
-          <select id="depth-select" aria-label="Profondeur">
-            <option value="plain">Simple</option>
-            <option value="standard" selected>Standard</option>
-            <option value="detailed">Détaillé</option>
-          </select>
-          <button id="btn-refresh" class="btn-sm">↻</button>
-        </div>
-
-        <div id="board-status" class="status-msg hidden"></div>
-
-        <!-- Live Price + Trade Pilot -->
-        <div class="card hero-card">
-          <div class="hero-top">
-            <div>
-              <div id="hero-sym" class="hero-sym">XAUUSD · 15M</div>
-              <div class="hero-price-row">
-                <span id="hero-price" class="hero-price">—</span>
-                <span id="hero-chg" class="hero-chg">—</span>
-              </div>
-            </div>
-            <div id="hero-bias" class="bias-badge">Chargement…</div>
-          </div>
-          <div class="pilot-row" id="pilot-pills">
-            <button data-pilot="brief">📋 Brief</button>
-            <button data-pilot="levels">🎯 Niveaux</button>
-            <button data-pilot="flow">🌊 Order Flow</button>
-            <button data-pilot="risks">⚠️ Risques</button>
-            <button data-pilot="guide">📖 Playbook</button>
-            <button data-pilot="plan">🧭 Plan</button>
-          </div>
-          <div id="pilot-box" class="pilot-box hidden"></div>
-        </div>
-
-        <!-- Interactive Chart Card -->
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">Graphique interactif · 180 bougies</span>
-            <span id="chart-ohlc" class="ohlc-readout">Glisser / Zoomer</span>
-          </div>
-          <div class="layer-chips" id="layer-chips">
-            <button data-layer="ema20" class="on">EMA 20</button>
-            <button data-layer="sma50" class="on">SMA 50</button>
-            <button data-layer="vwap" class="on">VWAP</button>
-            <button data-layer="levels" class="on">Niveaux</button>
-            <button data-layer="structure" class="on">BOS/CHoCH</button>
-            <button data-layer="smc" class="on">SMC</button>
-            <button data-layer="plan" class="on">Plan SL/TP</button>
-            <button id="btn-zoom-in" class="zoom-btn">＋</button>
-            <button id="btn-zoom-out" class="zoom-btn">－</button>
-            <button id="btn-zoom-reset" class="zoom-btn">⌖</button>
-          </div>
-          <div class="chart-wrap">
-            <canvas id="board-canvas"></canvas>
-          </div>
-        </div>
-
-        <!-- Verdict + Trade Plan -->
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head">
-              <span class="card-title">Verdict IA</span>
-              <span id="verdict-conf" class="chip">—</span>
-            </div>
-            <h3 id="verdict-headline" class="verdict-hl">—</h3>
-            <p id="verdict-callout" class="verdict-callout"></p>
-            <ul id="verdict-bullets" class="bullet-list"></ul>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <span class="card-title">Plan de Trade</span>
-              <span id="plan-side" class="chip">—</span>
-            </div>
-            <div class="plan-metrics" id="plan-metrics"></div>
-            <div class="plan-rows" id="plan-rows"></div>
-            <div class="plan-actions">
-              <button id="btn-plan-alerts" class="btn-primary">🔔 Alertes SL / TP1 (24/7)</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Rating + Volume Profile -->
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head">
-              <span class="card-title">Note Technique</span>
-              <span id="rating-summary" class="chip">—</span>
-            </div>
-            <div id="rating-counts" class="rating-counts"></div>
-            <div id="rating-list" class="kv-list"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <span class="card-title">Volume Profile & SMC</span>
-              <span id="vp-poc" class="chip">POC —</span>
-            </div>
-            <div id="vp-stats" class="plan-metrics"></div>
-            <div id="smc-list" class="smc-list"></div>
-          </div>
-        </div>
-
-        <!-- Key Levels + News -->
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head"><span class="card-title">Niveaux Clés</span></div>
-            <div id="levels-list" class="kv-list"></div>
-          </div>
-          <div class="card">
-            <div class="card-head">
-              <span class="card-title">Actualités & Sentiment</span>
-              <span id="news-sent" class="chip">—</span>
-            </div>
-            <div id="news-list" class="news-list"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: CHAT / IRIS -->
-      <section id="tab-chat" class="tab-panel">
-        <div class="chat-chips">
-          <button data-prompt="Analyse complète XAUUSD 15m avec BOS, FVG, liquidité et plan de trade">Analyse Or 15m</button>
-          <button data-prompt="Meilleur setup AMD + POC sur EURUSD maintenant">AMD + POC EURUSD</button>
-          <button data-prompt="Quels sont les risques macro et niveaux clés sur BTCUSD aujourd'hui ?">Niveaux BTC</button>
-          <button data-prompt="Résume les meilleures stratégies positives du moment">Top Stratégies</button>
-        </div>
-        <div id="chat-messages" class="chat-messages">
-          <div class="msg assistant">
-            <div class="msg-who">ARI Pro · Iris</div>
-            <div class="msg-body">Bonjour ! Posez une question sur n'importe quel actif (Or, Forex, Crypto, Indices) ou touchez un raccourci ci-dessus.</div>
-          </div>
-        </div>
-        <form id="chat-form" class="chat-bar">
-          <input id="chat-input" type="text" placeholder="Demandez à ARI Pro…" autocomplete="off">
-          <button id="chat-send" type="submit" class="btn-primary">↑</button>
-        </form>
-      </section>
-
-      <!-- TAB 3: STRATEGIES & ROBOTS -->
-      <section id="tab-strats" class="tab-panel">
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">Stratégies & 70+ Robots</span>
-            <button id="btn-rank-bots" class="btn-primary btn-sm">▶ Tout tester</button>
-          </div>
-          <p class="muted-sm">Teste toute la bibliothèque (stratégie native, AMD + POC, classiques) sur l'actif et l'unité sélectionnés dans le Superboard, frais et spread réel inclus.</p>
-          <div id="strats-status" class="status-msg hidden"></div>
-          <div id="strats-list" class="strats-list"></div>
-        </div>
-      </section>
-
-      <!-- TAB 4: ALERTS 24/7 & TELEGRAM -->
-      <section id="tab-alerts" class="tab-panel">
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">Créer une alerte 24/7</span>
-            <span id="tg-badge" class="chip">Telegram —</span>
-          </div>
-          <form id="alert-form" class="form-grid">
-            <label>Actif
-              <input id="al-sym" type="text" value="XAUUSD" required>
-            </label>
-            <label>Type
-              <select id="al-kind">
-                <option value="price">Prix horizontal</option>
-                <option value="rsi">RSI (14)</option>
-                <option value="ema">Prix vs EMA 20</option>
-              </select>
-            </label>
-            <label>Condition
-              <select id="al-dir">
-                <option value="cross">Croise</option>
-                <option value="above">Passe au-dessus</option>
-                <option value="below">Passe en dessous</option>
-              </select>
-            </label>
-            <label>Valeur / Seuil
-              <input id="al-val" type="number" step="any" placeholder="ex. 3700 ou 30" required>
-            </label>
-            <label class="full">Message (optionnel)
-              <input id="al-note" type="text" placeholder="Ex. Zone d'entrée Gold">
-            </label>
-            <button type="submit" class="btn-primary full">Créer l'alerte Pro</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">Relais Telegram 24/7 (iPhone en veille)</span>
-            <button id="btn-tg-test" class="btn-sm">Tester Telegram</button>
-          </div>
-          <form id="tg-form" class="form-grid">
-            <label>Token Bot (@BotFather)
-              <input id="tg-token" type="password" placeholder="Laisser vide si déjà enregistré">
-            </label>
-            <label>Chat ID
-              <input id="tg-chat" type="text" placeholder="ex. 123456789">
-            </label>
-            <button type="submit" class="btn-primary full">Enregistrer & Relier Telegram</button>
-          </form>
-          <div id="tg-status" class="muted-sm"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <span class="card-title">Alertes actives</span>
-            <button id="btn-alerts-reload" class="btn-sm">↻</button>
-          </div>
-          <div id="alerts-list" class="alerts-list"></div>
-        </div>
-      </section>
-
-      <!-- TAB 5: IPHONE / SERVER SETTINGS -->
-      <section id="tab-settings" class="tab-panel">
-        <div class="card">
-          <div class="card-head"><span class="card-title">Connexion au moteur ARI Pro</span></div>
-          <p class="muted-sm">Sur iPhone (PWA gratuite, sans compte Apple à 99 $/an), l'interface se connecte en HTTPS à votre moteur ARI Pro (sur votre Mac via Cloudflare Tunnel, sur votre Wi-Fi local, ou sur votre VPS).</p>
-          <form id="srv-form" class="form-grid">
-            <label class="full">Adresse du serveur ARI Pro (URL HTTPS ou IP LAN)
-              <input id="srv-url" type="url" placeholder="https://votre-serveur.trycloudflare.com">
-            </label>
-            <label class="full">Jeton d'accès (Bearer Token)
-              <input id="srv-token" type="password" placeholder="Optionnel en local, requis en HTTPS distant">
-            </label>
-            <button type="submit" class="btn-primary full">Enregistrer & Tester la connexion</button>
-          </form>
-          <div id="srv-status" class="status-msg hidden"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head"><span class="card-title">Installer sur iPhone (0 € · sans App Store)</span></div>
-          <ol class="guide-list">
-            <li>Ouvrez cette page dans <strong>Safari</strong> sur iPhone ou iPad.</li>
-            <li>Touchez le bouton <strong>Partager</strong> (carré avec flèche vers le haut en bas de l'écran).</li>
-            <li>Sélectionnez <strong>Sur l'écran d'accueil</strong> puis <strong>Ajouter</strong>.</li>
-            <li>Lancez l'icône <strong>ARI Pro</strong> : l'application s'ouvre en plein écran, sans barre Safari.</li>
-          </ol>
-        </div>
-
-        <div class="card">
-          <div class="card-head"><span class="card-title">Accès iPhone gratuit depuis votre Mac</span></div>
-          <p class="muted-sm">Lancez le moteur ARI Pro en mode réseau sécurisé + un tunnel HTTPS gratuit Cloudflare :</p>
-          <pre class="code-box">tontolo serve --host 0.0.0.0 --port 8765
-cloudflared tunnel --url http://127.0.0.1:8765</pre>
-          <p class="muted-sm">Ouvrez ensuite l'URL <code>https://…trycloudflare.com/app</code> directement dans Safari sur votre iPhone.</p>
-        </div>
-      </section>
-    </main>
-
-    <nav class="tabbar" aria-label="Navigation">
-      <button data-tab="board" class="active"><span class="ti">📊</span><span>Board</span></button>
-      <button data-tab="chat"><span class="ti">✨</span><span>Iris</span></button>
-      <button data-tab="strats"><span class="ti">🤖</span><span>Robots</span></button>
-      <button data-tab="alerts"><span class="ti">🔔</span><span>Alertes</span></button>
-      <button data-tab="settings"><span class="ti">📱</span><span>iPhone</span></button>
-    </nav>
+  <div id="ari-splash">
+    <img src="icons/Icon-192.png" alt="ARI Pro">
+    <div class="t">ARI Pro</div>
+    <div class="s">Chargement de l'application…</div>
   </div>
-
-  <div id="toast" class="toast hidden"></div>
-  <script src="./app.js" defer></script>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('ari-splash');
+      if (el) { el.style.opacity = '0'; setTimeout(function () { el.remove(); }, 280); }
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

@@ -77,9 +77,9 @@
   <div class="card">
     <div class="badge" id="ic">✓</div>
     <h1 id="tt">Email confirmé · Email confirmed</h1>
-    <p id="fr">Votre adresse email est bien confirmée. Retournez simplement dans l’application <strong>ARI Pro</strong> : la connexion se fait automatiquement.</p>
-    <p class="sub" id="en">Your email address is confirmed. Switch back to the <strong>ARI Pro</strong> app — it will sign you in automatically.</p>
-    <a class="btn" href="./">ARI Pro</a>
+    <p id="fr">Votre adresse email est bien confirmée. Redirection vers <strong>ARI Pro</strong>…</p>
+    <p class="sub" id="en">Your email address is confirmed. Opening <strong>ARI Pro</strong>…</p>
+    <a class="btn" id="open-btn" href="./app/">Ouvrir ARI Pro Web</a>
   </div>
   <script>
     (function () {
@@ -87,17 +87,24 @@
       if (!raw && window.location.search) raw = window.location.search.replace(/^\?/, '');
       var p = new URLSearchParams(raw);
       var err = p.get('error_description') || p.get('error');
+      var btn = document.getElementById('open-btn');
       if (err) {
         document.getElementById('ic').textContent = '!';
         document.getElementById('tt').textContent = 'Lien expiré · Link expired';
         document.getElementById('fr').textContent = err.replace(/\+/g, ' ');
         document.getElementById('en').textContent = 'Demandez un nouvel email depuis ARI Pro / Request a new email in ARI Pro.';
+        if (btn) btn.href = './app/';
         return;
       }
       var token = p.get('access_token');
+      var appUrl = './app/' + (raw ? ('#' + raw) : '');
+      if (btn) btn.href = appUrl;
       if (token) {
+        var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 700);
         fetch('http://127.0.0.1:3000/ari-auth-callback', {
           method: 'POST',
+          signal: ctrl ? ctrl.signal : undefined,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             access_token: token,
@@ -106,10 +113,21 @@
             expires_at: p.get('expires_at') || '',
             type: p.get('type') || ''
           })
-        }).catch(function () {});
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState(null, '', window.location.pathname);
-        }
+        }).then(function (r) {
+          clearTimeout(timer);
+          if (r && r.ok) {
+            document.getElementById('fr').innerHTML = 'Connexion validée dans l’application bureau <strong>ARI Pro</strong>. Vous pouvez fermer cet onglet.';
+            document.getElementById('en').innerHTML = 'Signed in on the desktop <strong>ARI Pro</strong> app. You can close this tab.';
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', window.location.pathname);
+            }
+          } else {
+            window.location.replace(appUrl);
+          }
+        }).catch(function () {
+          clearTimeout(timer);
+          window.location.replace(appUrl);
+        });
       }
     })();
   </script>

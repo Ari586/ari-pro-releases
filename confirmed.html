@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ARI Pro — Confirmation</title>
+  <title>Saina — Confirmation</title>
   <style>
     :root { color-scheme: dark; }
     body {
@@ -77,9 +77,9 @@
   <div class="card">
     <div class="badge" id="ic">✓</div>
     <h1 id="tt">Email confirmé · Email confirmed</h1>
-    <p id="fr">Votre adresse email est bien confirmée. Redirection vers <strong>ARI Pro</strong>…</p>
-    <p class="sub" id="en">Your email address is confirmed. Opening <strong>ARI Pro</strong>…</p>
-    <a class="btn" id="open-btn" href="./app/">Ouvrir ARI Pro Web</a>
+    <p id="fr">Votre adresse email est bien confirmée. Redirection vers <strong>Saina</strong>…</p>
+    <p class="sub" id="en">Your email address is confirmed. Opening <strong>Saina</strong>…</p>
+    <a class="btn" id="open-btn" href="./app/">Ouvrir Saina Web</a>
   </div>
   <script>
     (function () {
@@ -92,7 +92,7 @@
         document.getElementById('ic').textContent = '!';
         document.getElementById('tt').textContent = 'Lien expiré · Link expired';
         document.getElementById('fr').textContent = err.replace(/\+/g, ' ');
-        document.getElementById('en').textContent = 'Demandez un nouvel email depuis ARI Pro / Request a new email in ARI Pro.';
+        document.getElementById('en').textContent = 'Demandez un nouvel email depuis Saina / Request a new email in Saina.';
         if (btn) btn.href = './app/';
         return;
       }
@@ -116,8 +116,8 @@
         }).then(function (r) {
           clearTimeout(timer);
           if (r && r.ok) {
-            document.getElementById('fr').innerHTML = 'Connexion validée dans l’application bureau <strong>ARI Pro</strong>. Vous pouvez fermer cet onglet.';
-            document.getElementById('en').innerHTML = 'Signed in on the desktop <strong>ARI Pro</strong> app. You can close this tab.';
+            document.getElementById('fr').innerHTML = 'Connexion validée dans l’application bureau <strong>Saina</strong>. Vous pouvez fermer cet onglet.';
+            document.getElementById('en').innerHTML = 'Signed in on the desktop <strong>Saina</strong> app. You can close this tab.';
             if (window.history && window.history.replaceState) {
               window.history.replaceState(null, '', window.location.pathname);
             }

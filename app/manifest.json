@@ -1,11 +1,11 @@
 {
-    "name": "ARI Pro — Agentic AI & Trading",
-    "short_name": "ARI Pro",
+    "name": "Saina — Agentic AI & Trading",
+    "short_name": "Saina",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0b1120",
     "theme_color": "#0b1120",
-    "description": "ARI Pro — Trading Superboard, Graphique Pro, Iris AI, Stratégies AMD+POC & Alertes 24/7 pour iPhone & Web.",
+    "description": "Saina — Trading Superboard, Graphique Pro, Iris AI, Stratégies AMD+POC & Alertes 24/7 pour iPhone & Web.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

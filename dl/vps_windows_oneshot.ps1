@@ -50,7 +50,7 @@ Install-IfMissing "C:\Program Files\GitHub CLI\gh.exe" "GitHub CLI" `
   "https://github.com/cli/cli/releases/download/v2.63.2/gh_2.63.2_windows_amd64.msi" "gh.msi" @()
 
 Install-IfMissing "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "Inno Setup 6" `
-  "https://files.jrsoftware.org/is/6/innosetup-6.4.3.exe" "innosetup.exe" `
+  "https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe" "innosetup.exe" `
   @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/ALLUSERS")
 
 $vsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"

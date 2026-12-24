@@ -75,10 +75,10 @@ if (Test-Path $runnerDir) { Remove-Item -Recurse -Force $runnerDir }
 New-Item -ItemType Directory -Force -Path $runnerDir | Out-Null
 Set-Location $runnerDir
 
-$runnerZip = Join-Path $tmp "actions-runner.zip"
+$runnerZip = Join-Path $tmp "actions-runner-2.339.1.zip"
 if (-not (Test-Path $runnerZip)) {
   Invoke-WebRequest -UseBasicParsing `
-    -Uri "https://github.com/actions/runner/releases/download/v2.321.0/actions-runner-win-x64-2.321.0.zip" `
+    -Uri "https://github.com/actions/runner/releases/download/v2.339.1/actions-runner-win-x64-2.339.1.zip" `
     -OutFile $runnerZip
 }
 if (Test-Path "C:\Program Files\7-Zip\7z.exe") {

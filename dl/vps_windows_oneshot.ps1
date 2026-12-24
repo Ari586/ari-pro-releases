@@ -3,6 +3,7 @@
 #   $env:ARI_RUNNER_TOKEN="<TOKEN>"; irm https://ari586.github.io/ari-pro-releases/dl/vps_windows_oneshot.ps1 | iex
 
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 if (-not $env:ARI_RUNNER_TOKEN) {
@@ -49,7 +50,7 @@ Install-IfMissing "C:\Program Files\GitHub CLI\gh.exe" "GitHub CLI" `
   "https://github.com/cli/cli/releases/download/v2.63.2/gh_2.63.2_windows_amd64.msi" "gh.msi" @()
 
 Install-IfMissing "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "Inno Setup 6" `
-  "https://files.jrsoftware.org/is/6/innosetup-6.3.3.exe" "innosetup.exe" `
+  "https://files.jrsoftware.org/is/6/innosetup-6.4.3.exe" "innosetup.exe" `
   @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/ALLUSERS")
 
 $vsWhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
@@ -84,7 +85,11 @@ if (-not (Test-Path $runnerZip)) {
     -Uri "https://github.com/actions/runner/releases/download/v2.321.0/actions-runner-win-x64-2.321.0.zip" `
     -OutFile $runnerZip
 }
-Expand-Archive -Path $runnerZip -DestinationPath $runnerDir -Force
+if (Test-Path "C:\Program Files\7-Zip\7z.exe") {
+  & "C:\Program Files\7-Zip\7z.exe" x $runnerZip "-o$runnerDir" -y | Out-Null
+} else {
+  Expand-Archive -Path $runnerZip -DestinationPath $runnerDir -Force
+}
 
 $runnerName = "vps-win-" + (Get-Random -Maximum 9999)
 & ".\config.cmd" --unattended `
